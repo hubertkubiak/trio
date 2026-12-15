@@ -8,11 +8,7 @@ export default defineConfig(() => ({
   resolve: {
     tsconfigPaths: true,
   },
-  plugins: [angular()],
-  // Uncomment this if you are using workers.
-  // worker: {
-  //  plugins: [],
-  // },
+  plugins: [angular({ tsconfig: 'tsconfig.spec.json' })],
   test: {
     name: 'clock',
     watch: false,

@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Clock } from '@trio/clock';
 import { INSTRUMENTS } from './federation';
 import { InstrumentSlot } from './instrument-slot/instrument-slot';
 
@@ -10,5 +11,14 @@ import { InstrumentSlot } from './instrument-slot/instrument-slot';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class App {
+  protected readonly clock = inject(Clock);
   protected readonly instruments = INSTRUMENTS;
+
+  protected toggle(): void {
+    if (this.clock.isPlaying()) {
+      this.clock.stop();
+    } else {
+      this.clock.start();
+    }
+  }
 }

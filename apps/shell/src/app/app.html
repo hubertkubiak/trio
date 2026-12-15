@@ -1,5 +1,8 @@
 <header>
   <h1>Trio</h1>
+  <button type="button" (click)="toggle()">
+    {{ clock.isPlaying() ? 'Stop' : 'Graj' }}
+  </button>
 </header>
 <main>
   @for (name of instruments; track name) {
