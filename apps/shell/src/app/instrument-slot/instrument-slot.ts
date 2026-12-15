@@ -1,7 +1,9 @@
 import { NgComponentOutlet } from '@angular/common';
+import { InstrumentPanel } from '@trio/step-grid';
 import {
   ChangeDetectionStrategy,
   Component,
+  computed,
   DestroyRef,
   inject,
   input,
@@ -9,7 +11,8 @@ import {
   signal,
   Type,
 } from '@angular/core';
-import { FEDERATION, InstrumentName } from '../federation';
+import { FEDERATION } from '../federation';
+import { INSTRUMENT_INFO, InstrumentName } from '../instruments';
 
 const LOAD_TIMEOUT_MS = 10_000;
 
@@ -20,7 +23,7 @@ type SlotState =
 
 @Component({
   selector: 'trio-instrument-slot',
-  imports: [NgComponentOutlet],
+  imports: [NgComponentOutlet, InstrumentPanel],
   templateUrl: './instrument-slot.html',
   styleUrl: './instrument-slot.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -29,6 +32,7 @@ export class InstrumentSlot implements OnInit {
   readonly name = input.required<InstrumentName>();
 
   protected readonly state = signal<SlotState>({ status: 'loading' });
+  protected readonly info = computed(() => INSTRUMENT_INFO[this.name()]);
 
   private readonly federation = inject(FEDERATION);
   private readonly destroyRef = inject(DestroyRef);

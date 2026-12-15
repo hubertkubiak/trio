@@ -1,16 +1,17 @@
 import { initFederation } from '@angular-architects/native-federation';
+import { applyFailParam } from './app/instruments';
 
 const manifestUrl =
   location.hostname === 'localhost'
     ? 'federation.manifest.local.json'
     : 'federation.manifest.prod.json';
 
-// An unreachable remoteEntry.json is skipped by initFederation (non-strict mode),
-// so a broken instrument never blocks the shell from starting.
+// An unreachable remoteEntry.json is only logged and skipped by initFederation
+// (non-strict mode), so a broken instrument never blocks the shell from starting.
 fetch(manifestUrl)
   .then((response) => response.json())
   .then((manifest) =>
-    initFederation(manifest, {
+    initFederation(applyFailParam(manifest, location.search), {
       hostRemoteEntry: { url: './remoteEntry.json' },
     }),
   )

@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { Clock } from '@trio/clock';
-import { INSTRUMENTS } from './federation';
+import { INSTRUMENTS } from './instruments';
 import { InstrumentSlot } from './instrument-slot/instrument-slot';
 
 @Component({

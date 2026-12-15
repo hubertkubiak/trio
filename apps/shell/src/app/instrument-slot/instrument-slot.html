@@ -1,7 +1,18 @@
 @let current = state(); @if (current.status === 'ready') {
 <ng-container *ngComponentOutlet="current.component" />
-} @else if (current.status === 'failed') {
-<p class="failure">Nie udało się załadować instrumentu.</p>
 } @else {
-<div class="skeleton" aria-busy="true"></div>
+<trio-instrument-panel [heading]="info().heading" [accent]="info().accent">
+  @if (current.status === 'failed') {
+  <div class="failure" role="status">
+    <p class="failure-title">{{ info().failure }}</p>
+    <p class="failure-note">Reszta zespołu gra dalej.</p>
+  </div>
+  } @else {
+  <div class="skeleton" aria-busy="true" aria-label="Ładowanie instrumentu">
+    @for (row of [0, 1, 2]; track row) {
+    <span class="skeleton-row"></span>
+    }
+  </div>
+  }
+</trio-instrument-panel>
 }
