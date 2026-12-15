@@ -1,0 +1,10 @@
+{
+  "name": "step-grid",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/step-grid/src",
+  "prefix": "trio",
+  "projectType": "library",
+  "tags": ["type:lib"],
+  "// targets": "to see all targets run: nx show project step-grid --web",
+  "targets": {}
+}
