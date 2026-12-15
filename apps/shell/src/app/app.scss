@@ -1,0 +1,128 @@
+:host {
+  display: block;
+  max-width: 82rem;
+  margin: 0 auto;
+  padding: clamp(0.75rem, 3vw, 2rem);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  margin-bottom: clamp(1rem, 3vw, 2rem);
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #3a2e26;
+}
+
+.brand {
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+    letter-spacing: 0.06em;
+    color: var(--stage-warm);
+    text-shadow: 0 0 1.5rem rgb(246 180 75 / 0.45);
+  }
+
+  p {
+    margin: 0.2rem 0 0;
+    color: var(--stage-text-dim);
+    font-size: 0.9rem;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.transport {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 7.5rem;
+  padding: 0.65rem 1.3rem;
+  border: 2px solid var(--stage-warm);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--stage-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+
+  &:hover {
+    background: rgb(246 180 75 / 0.12);
+  }
+
+  &.is-playing {
+    background: var(--stage-warm);
+    color: var(--stage-bg);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--stage-focus);
+    outline-offset: 3px;
+  }
+}
+
+// Play triangle and stop square drawn in CSS, so the state is visible without colour.
+.transport-icon {
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0.45rem 0 0.45rem 0.75rem;
+  border-color: transparent transparent transparent currentColor;
+
+  .is-playing & {
+    width: 0.75rem;
+    height: 0.75rem;
+    border: 0;
+    background: currentColor;
+  }
+}
+
+.tempo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--stage-text-dim);
+
+  input {
+    width: clamp(7rem, 30vw, 12rem);
+    accent-color: var(--stage-warm);
+
+    &:focus-visible {
+      outline: 2px solid var(--stage-focus);
+      outline-offset: 4px;
+    }
+  }
+}
+
+.tempo-value {
+  min-width: 4.5rem;
+  color: var(--stage-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(0.75rem, 2vw, 1.5rem);
+  align-items: stretch;
+}
+
+@media (max-width: 899.98px) {
+  .stage {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transport {
+    transition: none;
+  }
+}

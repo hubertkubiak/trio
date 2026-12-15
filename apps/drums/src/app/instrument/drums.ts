@@ -21,6 +21,8 @@ import { DrumKit } from './drum-kit';
       />
     </trio-instrument-panel>
   `,
+  // Grid lets the panel stretch to the height of its neighbours in the shell.
+  styles: ':host { display: grid; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class DrumsInstrument {

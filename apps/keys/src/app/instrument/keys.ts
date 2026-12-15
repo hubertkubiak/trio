@@ -40,6 +40,8 @@ const VOICE_PEAK = 0.08;
       />
     </trio-instrument-panel>
   `,
+  // Grid lets the panel stretch to the height of its neighbours in the shell.
+  styles: ':host { display: grid; }',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export default class KeysInstrument {

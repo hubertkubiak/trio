@@ -1,11 +1,39 @@
-<header>
-  <h1>Trio</h1>
-  <button type="button" (click)="toggle()">
-    {{ clock.isPlaying() ? 'Stop' : 'Graj' }}
-  </button>
+<header class="bar">
+  <div class="brand">
+    <h1>Trio</h1>
+    <p>Zespół, w którym każdy muzyk jest osobnym mikrofrontendem.</p>
+  </div>
+
+  <div class="controls">
+    <button
+      type="button"
+      class="transport"
+      [class.is-playing]="clock.isPlaying()"
+      [attr.aria-pressed]="clock.isPlaying()"
+      (click)="toggle()"
+    >
+      <span class="transport-icon" aria-hidden="true"></span>
+      {{ clock.isPlaying() ? 'Stop' : 'Graj' }}
+    </button>
+
+    <label class="tempo">
+      <span class="tempo-label">Tempo</span>
+      <input
+        type="range"
+        [min]="minBpm"
+        [max]="maxBpm"
+        step="1"
+        [value]="clock.bpm()"
+        [attr.aria-valuetext]="clock.bpm() + ' BPM'"
+        (input)="onTempo($event)"
+      />
+      <output class="tempo-value">{{ clock.bpm() }} BPM</output>
+    </label>
+  </div>
 </header>
-<main>
+
+<main class="stage">
   @for (name of instruments; track name) {
-  <trio-instrument-slot [name]="name" />
+  <trio-instrument-slot [name]="name" [attr.data-instrument]="name" />
   }
 </main>
