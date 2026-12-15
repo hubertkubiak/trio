@@ -1,0 +1,5 @@
+{
+  "drums": "https://trio-mfe-drums.onrender.com/remoteEntry.json",
+  "bass": "https://trio-mfe-bass.onrender.com/remoteEntry.json",
+  "keys": "https://trio-mfe-keys.onrender.com/remoteEntry.json"
+}

@@ -1,0 +1,7 @@
+@let current = state(); @if (current.status === 'ready') {
+<ng-container *ngComponentOutlet="current.component" />
+} @else if (current.status === 'failed') {
+<p class="failure">Nie udało się załadować instrumentu.</p>
+} @else {
+<div class="skeleton" aria-busy="true"></div>
+}

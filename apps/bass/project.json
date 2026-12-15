@@ -7,6 +7,54 @@
   "tags": ["type:instrument"],
   "targets": {
     "build": {
+      "executor": "@angular-architects/native-federation:build",
+      "defaultConfiguration": "production",
+      "options": {
+        "cacheExternalArtifacts": true,
+        "tsConfig": "apps/bass/tsconfig.federation.json"
+      },
+      "configurations": {
+        "production": {
+          "target": "bass:esbuild:production"
+        },
+        "development": {
+          "target": "bass:esbuild:development",
+          "dev": true
+        }
+      },
+      "cache": true,
+      "outputs": ["{workspaceRoot}/dist/apps/bass"],
+      "inputs": ["production", "^production"]
+    },
+    "serve": {
+      "executor": "@angular-architects/native-federation:build",
+      "options": {
+        "target": "bass:serve-original:development",
+        "tsConfig": "apps/bass/tsconfig.federation.json",
+        "rebuildDelay": 500,
+        "cacheExternalArtifacts": true,
+        "dev": true,
+        "devServer": true,
+        "port": 0
+      },
+      "continuous": true
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "bass:build",
+        "port": 4202,
+        "staticFilePath": "dist/apps/bass/browser",
+        "spa": false,
+        "cors": true
+      }
+    },
+    "esbuild": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
@@ -21,7 +69,8 @@
             "input": "apps/bass/public"
           }
         ],
-        "styles": ["apps/bass/src/styles.scss"]
+        "styles": ["apps/bass/src/styles.scss"],
+        "polyfills": ["es-module-shims"]
       },
       "configurations": {
         "production": {
@@ -46,7 +95,7 @@
         }
       }
     },
-    "serve": {
+    "serve-original": {
       "continuous": true,
       "readyWhen": {
         "signal": true
@@ -58,25 +107,11 @@
       },
       "configurations": {
         "production": {
-          "buildTarget": "bass:build:production"
+          "buildTarget": "bass:esbuild:production"
         },
         "development": {
-          "buildTarget": "bass:build:development"
+          "buildTarget": "bass:esbuild:development"
         }
-      }
-    },
-    "serve-static": {
-      "continuous": true,
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": ["build"],
-      "executor": "@nx/web:file-server",
-      "options": {
-        "buildTarget": "bass:build",
-        "port": 4202,
-        "staticFilePath": "dist/apps/bass/browser",
-        "spa": true
       }
     }
   }

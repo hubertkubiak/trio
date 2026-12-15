@@ -7,6 +7,54 @@
   "tags": ["type:instrument"],
   "targets": {
     "build": {
+      "executor": "@angular-architects/native-federation:build",
+      "defaultConfiguration": "production",
+      "options": {
+        "cacheExternalArtifacts": true,
+        "tsConfig": "apps/drums/tsconfig.federation.json"
+      },
+      "configurations": {
+        "production": {
+          "target": "drums:esbuild:production"
+        },
+        "development": {
+          "target": "drums:esbuild:development",
+          "dev": true
+        }
+      },
+      "cache": true,
+      "outputs": ["{workspaceRoot}/dist/apps/drums"],
+      "inputs": ["production", "^production"]
+    },
+    "serve": {
+      "executor": "@angular-architects/native-federation:build",
+      "options": {
+        "target": "drums:serve-original:development",
+        "tsConfig": "apps/drums/tsconfig.federation.json",
+        "rebuildDelay": 500,
+        "cacheExternalArtifacts": true,
+        "dev": true,
+        "devServer": true,
+        "port": 0
+      },
+      "continuous": true
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "drums:build",
+        "port": 4201,
+        "staticFilePath": "dist/apps/drums/browser",
+        "spa": false,
+        "cors": true
+      }
+    },
+    "esbuild": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
@@ -21,7 +69,8 @@
             "input": "apps/drums/public"
           }
         ],
-        "styles": ["apps/drums/src/styles.scss"]
+        "styles": ["apps/drums/src/styles.scss"],
+        "polyfills": ["es-module-shims"]
       },
       "configurations": {
         "production": {
@@ -46,7 +95,7 @@
         }
       }
     },
-    "serve": {
+    "serve-original": {
       "continuous": true,
       "readyWhen": {
         "signal": true
@@ -58,25 +107,11 @@
       },
       "configurations": {
         "production": {
-          "buildTarget": "drums:build:production"
+          "buildTarget": "drums:esbuild:production"
         },
         "development": {
-          "buildTarget": "drums:build:development"
+          "buildTarget": "drums:esbuild:development"
         }
-      }
-    },
-    "serve-static": {
-      "continuous": true,
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": ["build"],
-      "executor": "@nx/web:file-server",
-      "options": {
-        "buildTarget": "drums:build",
-        "port": 4201,
-        "staticFilePath": "dist/apps/drums/browser",
-        "spa": true
       }
     }
   }

@@ -3,7 +3,13 @@
   "version": "0.0.0",
   "license": "MIT",
   "private": true,
-  "scripts": {},
+  "scripts": {
+    "start": "nx run-many -t serve -p shell drums bass keys --parallel=4 --output-style=stream",
+    "build": "nx run-many -t build",
+    "test": "nx run-many -t test",
+    "lint": "nx run-many -t lint",
+    "e2e": "nx e2e shell-e2e"
+  },
   "devDependencies": {
     "@analogjs/vite-plugin-angular": "~2.7.3",
     "@analogjs/vitest-angular": "~2.7.3",
@@ -43,7 +49,8 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.58.0",
     "vite": "^8.0.0",
-    "vitest": "^4.0.0"
+    "vitest": "^4.0.0",
+    "@softarc/native-federation-orchestrator": "^4.11.0"
   },
   "dependencies": {
     "@angular/common": "~22.3.0",
@@ -52,6 +59,7 @@
     "@angular/forms": "~22.3.0",
     "@angular/platform-browser": "~22.3.0",
     "@angular/router": "~22.3.0",
-    "rxjs": "~7.8.0"
+    "rxjs": "~7.8.0",
+    "es-module-shims": "^2.8.0"
   }
 }

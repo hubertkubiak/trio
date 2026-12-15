@@ -7,6 +7,54 @@
   "tags": ["type:instrument"],
   "targets": {
     "build": {
+      "executor": "@angular-architects/native-federation:build",
+      "options": {
+        "cacheExternalArtifacts": true,
+        "tsConfig": "apps/keys/tsconfig.federation.json"
+      },
+      "configurations": {
+        "production": {
+          "target": "keys:esbuild:production"
+        },
+        "development": {
+          "target": "keys:esbuild:development",
+          "dev": true
+        }
+      },
+      "defaultConfiguration": "production",
+      "cache": true,
+      "outputs": ["{workspaceRoot}/dist/apps/keys"],
+      "inputs": ["production", "^production"]
+    },
+    "serve": {
+      "executor": "@angular-architects/native-federation:build",
+      "options": {
+        "target": "keys:serve-original:development",
+        "tsConfig": "apps/keys/tsconfig.federation.json",
+        "rebuildDelay": 500,
+        "cacheExternalArtifacts": true,
+        "dev": true,
+        "devServer": true,
+        "port": 0
+      },
+      "continuous": true
+    },
+    "serve-static": {
+      "continuous": true,
+      "readyWhen": {
+        "signal": true
+      },
+      "dependsOn": ["build"],
+      "executor": "@nx/web:file-server",
+      "options": {
+        "buildTarget": "keys:build",
+        "port": 4203,
+        "staticFilePath": "dist/apps/keys/browser",
+        "spa": false,
+        "cors": true
+      }
+    },
+    "esbuild": {
       "executor": "@angular/build:application",
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
@@ -21,7 +69,8 @@
             "input": "apps/keys/public"
           }
         ],
-        "styles": ["apps/keys/src/styles.scss"]
+        "styles": ["apps/keys/src/styles.scss"],
+        "polyfills": ["es-module-shims"]
       },
       "configurations": {
         "production": {
@@ -46,7 +95,7 @@
         }
       }
     },
-    "serve": {
+    "serve-original": {
       "continuous": true,
       "readyWhen": {
         "signal": true
@@ -58,25 +107,11 @@
       },
       "configurations": {
         "production": {
-          "buildTarget": "keys:build:production"
+          "buildTarget": "keys:esbuild:production"
         },
         "development": {
-          "buildTarget": "keys:build:development"
+          "buildTarget": "keys:esbuild:development"
         }
-      }
-    },
-    "serve-static": {
-      "continuous": true,
-      "readyWhen": {
-        "signal": true
-      },
-      "dependsOn": ["build"],
-      "executor": "@nx/web:file-server",
-      "options": {
-        "buildTarget": "keys:build",
-        "port": 4203,
-        "staticFilePath": "dist/apps/keys/browser",
-        "spa": true
       }
     }
   }
