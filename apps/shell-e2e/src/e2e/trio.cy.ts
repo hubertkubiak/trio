@@ -28,12 +28,12 @@ describe('Trio', () => {
 
   it('toggles aria-pressed when a cell is clicked', () => {
     cy.visit('/');
-    cy.get('[aria-label="Werbel, krok 2"]', { timeout: 20000 })
-      .should('have.attr', 'aria-pressed', 'false')
-      .click()
-      .should('have.attr', 'aria-pressed', 'true')
-      .click()
-      .should('have.attr', 'aria-pressed', 'false');
+    const cell = () => cy.get('[aria-label="Werbel, krok 2"]', { timeout: 20000 });
+    cell().should('have.attr', 'aria-pressed', 'false');
+    cell().click();
+    cell().should('have.attr', 'aria-pressed', 'true');
+    cell().click();
+    cell().should('have.attr', 'aria-pressed', 'false');
   });
 
   it('shows the bass failure while drums and keys keep playing', () => {
