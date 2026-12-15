@@ -1,0 +1,109 @@
+:host {
+  display: block;
+  --trio-cell-gap: clamp(0.2rem, 0.8vw, 0.4rem);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: auto repeat(
+      var(--trio-steps),
+      minmax(0, var(--trio-cell-size))
+    );
+  gap: var(--trio-cell-gap);
+  align-items: center;
+}
+
+.step-number {
+  position: relative;
+  text-align: center;
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--trio-text-dim);
+  padding-bottom: 0.35rem;
+
+  &.is-beat {
+    color: var(--trio-text);
+  }
+
+  // Marker under the number: the current step is shown by shape, not only by colour.
+  &.is-current::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    translate: -50% 0;
+    border: 0.3rem solid transparent;
+    border-top-color: var(--trio-accent);
+    border-bottom-width: 0;
+  }
+}
+
+.row-label {
+  font-size: 0.8rem;
+  color: var(--trio-text-dim);
+  padding-right: 0.4rem;
+  white-space: nowrap;
+}
+
+.cell {
+  position: relative;
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0;
+  border: 1px solid var(--trio-cell-border);
+  border-radius: 0.4rem;
+  background: var(--trio-cell);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    box-shadow 120ms ease,
+    transform 120ms ease;
+
+  &.is-beat {
+    background: var(--trio-cell-beat);
+  }
+
+  &:hover {
+    border-color: var(--trio-accent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--trio-focus);
+    outline-offset: 2px;
+  }
+
+  // Active cells are filled and carry a dot, so they differ by shape as well as colour.
+  &[aria-pressed='true'] {
+    background: var(--trio-accent);
+    border-color: var(--trio-accent);
+    box-shadow: 0 0 0.8rem -0.1rem var(--trio-accent);
+
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 35%;
+      border-radius: 50%;
+      background: var(--trio-bg);
+    }
+  }
+
+  // The playing column gets a thicker frame and lifts slightly.
+  &.is-current {
+    border: 2px solid var(--trio-text);
+    transform: translateY(-2px);
+  }
+
+  &.is-current[aria-pressed='true'] {
+    box-shadow: 0 0 1.4rem 0.1rem var(--trio-accent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell {
+    transition: none;
+
+    &.is-current {
+      transform: none;
+    }
+  }
+}

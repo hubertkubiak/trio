@@ -1,1 +1,11 @@
-<trio-drums />
+<main class="solo">
+  <button
+    type="button"
+    class="transport"
+    [attr.aria-pressed]="clock.isPlaying()"
+    (click)="toggle()"
+  >
+    {{ clock.isPlaying() ? 'Stop' : 'Graj' }}
+  </button>
+  <trio-drums />
+</main>

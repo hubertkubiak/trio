@@ -1,0 +1,27 @@
+<div class="grid" role="group" [style.--trio-steps]="steps().length">
+  <span class="corner" aria-hidden="true"></span>
+  @for (step of steps(); track step) {
+  <span
+    class="step-number"
+    aria-hidden="true"
+    [class.is-current]="step === currentStep()"
+    [class.is-beat]="step % 2 === 0"
+    >{{ step + 1 }}</span
+  >
+  } @for (label of rows(); track $index; let row = $index) {
+  <span class="row-label">{{ label }}</span>
+  @for (step of steps(); track step) {
+  <button
+    type="button"
+    class="cell"
+    [class.is-current]="step === currentStep()"
+    [class.is-beat]="step % 2 === 0"
+    [attr.aria-pressed]="pattern()[row][step]"
+    [attr.aria-label]="label + ', krok ' + (step + 1)"
+    [attr.data-row]="row"
+    [attr.data-step]="step"
+    (click)="toggle(row, step)"
+    (keydown)="onKeydown($event, row, step)"
+  ></button>
+  } }
+</div>

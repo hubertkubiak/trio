@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Clock } from '@trio/clock';
 import BassInstrument from './instrument/bass';
 
+/** Solo mode: the instrument on its own, with a small transport button. */
 @Component({
   selector: 'trio-root',
   imports: [BassInstrument],
@@ -8,4 +10,14 @@ import BassInstrument from './instrument/bass';
   styleUrl: './app.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class App {}
+export class App {
+  protected readonly clock = inject(Clock);
+
+  protected toggle(): void {
+    if (this.clock.isPlaying()) {
+      this.clock.stop();
+    } else {
+      void this.clock.start();
+    }
+  }
+}

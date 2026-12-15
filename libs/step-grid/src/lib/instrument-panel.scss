@@ -1,0 +1,63 @@
+// The variables live on the panel host, so a remote needs no global styles.
+:host {
+  display: block;
+  min-width: 0;
+  color-scheme: dark;
+  --trio-bg: #14100e;
+  --trio-panel: #221b17;
+  --trio-panel-edge: #3a2e26;
+  --trio-cell: #2c241f;
+  --trio-cell-beat: #352b24;
+  --trio-cell-border: #4a3b31;
+  --trio-text: #f3e6d8;
+  --trio-text-dim: #b9a796;
+  --trio-focus: #fff4c2;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--trio-text);
+}
+
+.panel {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  padding: clamp(0.8rem, 3vw, 1.25rem);
+  border: 1px solid var(--trio-panel-edge);
+  border-top: 3px solid var(--trio-accent);
+  border-radius: 0.9rem;
+  background:
+    radial-gradient(
+      120% 70% at 50% -10%,
+      color-mix(in srgb, var(--trio-accent) 22%, transparent),
+      transparent 70%
+    ),
+    var(--trio-panel);
+  box-shadow: 0 1.2rem 2.5rem -1.5rem rgb(0 0 0 / 0.8);
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+
+  h2 {
+    flex: 1;
+    margin: 0;
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+}
+
+.lamp {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--trio-accent);
+  box-shadow: 0 0 0.6rem var(--trio-accent);
+}

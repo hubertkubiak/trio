@@ -1,0 +1,13 @@
+// Solo mode only: this file is not exposed, so it never reaches the shell.
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: #14100e;
+  color: #f3e6d8;
+  font-family:
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+}
