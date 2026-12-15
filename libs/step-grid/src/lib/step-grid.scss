@@ -5,10 +5,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: auto repeat(
-      var(--trio-steps),
-      minmax(0, var(--trio-cell-size))
-    );
+  grid-template-columns: max-content repeat(var(--trio-steps), minmax(0, 1fr));
   gap: var(--trio-cell-gap);
   align-items: center;
 }

@@ -15,7 +15,7 @@ export class DrumKit {
     osc.type = 'sine';
     osc.frequency.setValueAtTime(150, time);
     osc.frequency.exponentialRampToValueAtTime(50, time + 0.1);
-    const gain = envelope(this.context, time, 0.9, 0.005, 0.3);
+    const gain = envelope(this.context, time, 0.7, 0.005, 0.3);
     osc.connect(gain).connect(this.output);
     osc.start(time);
     osc.stop(time + 0.32);

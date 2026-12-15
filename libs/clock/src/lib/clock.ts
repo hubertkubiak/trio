@@ -93,7 +93,7 @@ export class Clock {
   private createContext(): AudioContext {
     const context = new AudioContext();
     const gain = context.createGain();
-    gain.gain.value = 0.7;
+    gain.gain.value = 0.6;
     const compressor = context.createDynamicsCompressor();
     compressor.threshold.value = -12;
     compressor.ratio.value = 4;
