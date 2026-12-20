@@ -22,13 +22,13 @@
   <img alt="Trio: perkusja, bas i klawisze grające razem" src="docs/screenshot.png" width="900">
 </p>
 
-**In English.** Trio is a micro-frontend demo: a band in which each musician is a separate Angular application. A shell loads three remotes (drums, bass and keys) at runtime with Native Federation, and all of them play in sync from one shared clock built on the Web Audio API. Each instrument is published to its own folder on GitHub Pages and deployed independently, and when one of them is down, the rest of the band keeps playing.
+**In English.** Trio is a micro-frontend demo: a band in which each musician is a separate Angular application. A shell loads three remotes (drums, bass and keys) at runtime with Native Federation, and all of them play in sync from one shared clock built on the Web Audio API. Each instrument is a separate build served from its own folder on GitHub Pages, and when one of them is down, the rest of the band keeps playing.
 
 ## Co tu jest ciekawego
 
 - **Wspólny zegar.** Biblioteka `clock` jest współdzielona przez federację jako singleton, więc shell i trzy instrumenty używają jednej instancji. Zegar planuje kroki z wyprzedzeniem według `AudioContext.currentTime`, a nie odtwarza dźwięku z `setInterval`, dzięki czemu rytm jest równy także przy zmianie tempa.
 - **Odporność na awarie.** Każdy instrument ładuje się niezależnie. Gdy któryś nie odpowiada, w jego miejscu pojawia się komunikat, a reszta zespołu gra dalej. Można to zobaczyć na produkcji: [`/?fail=bass`](https://hubertkubiak.github.io/trio/?fail=bass).
-- **Niezależne wdrożenia.** Shell i każdy instrument mają na GitHub Pages własny folder. Zmiana w basie buduje i podmienia tylko folder basu.
+- **Niezależne buildy.** Shell nie importuje kodu instrumentów, zna tylko adresy z manifestu. Każda aplikacja jest osobnym buildem w osobnym folderze, więc zmiana w basie nie zmienia plików perkusji ani klawiszy.
 
 ## Architektura
 
@@ -109,7 +109,7 @@ Native Federation wymaga tej samej wersji major i minor co Angular. Generatory N
 
 ## Wdrożenie na GitHub Pages
 
-Aplikacja to same pliki statyczne, więc nie potrzebuje serwera. Gałąź `gh-pages` ma taki układ:
+Aplikacja to same pliki statyczne, więc nie potrzebuje serwera. Wdrożenie idzie prosto z `main`, bez osobnej gałęzi z plikami: po każdym pushu, gdy lint, testy, build i E2E przejdą, job `deploy` w [`ci.yml`](.github/workflows/ci.yml) buduje cztery aplikacje w konfiguracji `github-pages` (z odpowiednim `baseHref`), składa je w jedną stronę i publikuje jako artefakt GitHub Pages.
 
 | Ścieżka | Aplikacja |
 |---|---|
@@ -118,20 +118,17 @@ Aplikacja to same pliki statyczne, więc nie potrzebuje serwera. Gałąź `gh-pa
 | `/trio/bass/` | `bass` |
 | `/trio/keys/` | `keys` |
 
-Po każdym pushu na `main`, gdy lint, testy, build i E2E przejdą, job `deploy` w [`ci.yml`](.github/workflows/ci.yml) buduje tylko zmienione aplikacje (`nx affected`, konfiguracja `github-pages` z odpowiednim `baseHref`) i skrypt [`tools/deploy-gh-pages.sh`](tools/deploy-gh-pages.sh) podmienia tylko ich foldery. Pierwsze wdrożenie publikuje wszystkie cztery.
-
-Jednorazowo w ustawieniach repozytorium: **Settings → Pages → Build and deployment → Deploy from a branch**, gałąź `gh-pages`, folder `/ (root)`.
+Jednorazowo w ustawieniach repozytorium: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
 Szczegóły:
 
-- Plik `.nojekyll` wyłącza Jekylla, który pominąłby paczki federacji o nazwach zaczynających się od `_`.
 - Shell i instrumenty są w jednej domenie, więc nie trzeba konfigurować CORS.
-- GitHub Pages nie pozwala ustawić nagłówków i cache'uje pliki przez 10 minut. Shell pobiera manifest z rewalidacją, a skrypt nie usuwa starych paczek, więc przeglądarka z nieaktualnym `remoteEntry.json` nadal znajdzie pliki, na które on wskazuje.
+- GitHub Pages nie pozwala ustawić nagłówków i cache'uje pliki przez 10 minut. Shell pobiera manifest z rewalidacją, a do każdego `remoteEntry.json` dokleja znacznik `cacheTag`, więc po wdrożeniu od razu widać nową wersję.
 
 ## Decyzje
 
 **Dlaczego Native Federation.** Nx 24 usunął generatory Module Federation dla Angulara i odsyła do Native Federation. Działa ona na standardach przeglądarki (moduły ES i import maps) i na buildzie esbuild z Angular CLI, bez webpacka.
 
-**Dlaczego GitHub Pages z osobnymi folderami.** Trio to wyłącznie pliki statyczne, więc wystarczy hosting statyczny przy repozytorium, bez zewnętrznego konta i ręcznego przepisywania adresów do manifestu. Każda aplikacja ma własny folder i własny krok wdrożenia, więc instrument można wdrożyć bez ruszania reszty, tak jak przy osobnych serwisach. Kosztem jest brak własnych nagłówków HTTP, co rekompensuje rewalidacja manifestu i zachowywanie starych paczek.
+**Dlaczego GitHub Pages.** Trio to wyłącznie pliki statyczne, więc wystarczy hosting przy repozytorium: bez zewnętrznego konta, z adresami znanymi z góry i wdrożeniem prosto z `main` po zielonym CI. Każda aplikacja nadal jest osobnym buildem w osobnym folderze. Pages publikuje jednak całą stronę naraz, więc przy każdym wdrożeniu budują się wszystkie cztery. Niezmienione aplikacje dają te same pliki co wcześniej, ale gdyby instrumenty miały wdrażać się całkiem osobno (własny cykl, własne wycofanie), lepsze byłyby osobne hostingi, na przykład cztery serwisy statyczne.
 
 **Dlaczego synteza zamiast sampli.** Wszystkie dźwięki powstają z oscylatorów i szumu w Web Audio API. Nie ma plików audio do pobrania, a remote'y nie mają zasobów ze ścieżkami względnymi, które psułyby się po osadzeniu w shellu.

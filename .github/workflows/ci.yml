@@ -42,20 +42,23 @@ jobs:
           CI: true
 
   deploy:
-    # Like a deploy gated on passing checks: runs only after lint, tests, build and E2E succeed on main.
+    # Runs only after lint, tests, build and E2E pass on main. The site is built from main
+    # and published as a Pages artifact, so no branch holds build output.
     needs: main
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      actions: read
+      contents: read
+      pages: write
+      id-token: write
     concurrency:
-      group: gh-pages
+      group: pages
       cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
 
       - uses: actions/setup-node@v7
         with:
@@ -64,32 +67,24 @@ jobs:
 
       - run: npm ci
 
-      - uses: nrwl/nx-set-shas@v5
-
-      - name: Pick apps to deploy
-        id: apps
-        run: |
-          git fetch --quiet origin gh-pages || true
-          affected=" $(npx nx show projects --affected --projects 'shell,drums,bass,keys' --json | tr -d '[]"' | tr ',' ' ') "
-          apps=""
-          for app in shell drums bass keys; do
-            entry="$app/remoteEntry.json"
-            [ "$app" = shell ] && entry="remoteEntry.json"
-            # Deploy what changed, plus anything not published yet (first deployment).
-            if [[ "$affected" == *" $app "* ]] || ! git cat-file -e "origin/gh-pages:$entry" 2>/dev/null; then
-              apps="$apps $app"
-            fi
-          done
-          echo "list=${apps# }" >> "$GITHUB_OUTPUT"
-          echo "Apps to deploy: ${apps:- none}"
-
       - name: Build
-        if: steps.apps.outputs.list != ''
-        run: npx nx run-many -t build -c github-pages -p ${{ steps.apps.outputs.list }}
+        run: npx nx run-many -t build -c github-pages -p shell drums bass keys
 
-      - name: Publish to gh-pages
-        if: steps.apps.outputs.list != ''
+      # shell -> /trio/, each instrument -> /trio/<name>/
+      - name: Assemble site
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          tools/deploy-gh-pages.sh ${{ steps.apps.outputs.list }}
+          mkdir -p site
+          cp -R dist/apps/shell/browser/. site/
+          for app in drums bass keys; do
+            mkdir -p "site/$app"
+            cp -R "dist/apps/$app/browser/." "site/$app/"
+          done
+
+      - uses: actions/configure-pages@v6
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+      - id: deployment
+        uses: actions/deploy-pages@v5
