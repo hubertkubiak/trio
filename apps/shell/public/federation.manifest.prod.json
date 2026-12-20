@@ -1,5 +1,5 @@
 {
-  "drums": "https://trio-mfe-drums.onrender.com/remoteEntry.json",
-  "bass": "https://trio-mfe-bass.onrender.com/remoteEntry.json",
-  "keys": "https://trio-mfe-keys.onrender.com/remoteEntry.json"
+  "drums": "https://hubertkubiak.github.io/trio/drums/remoteEntry.json",
+  "bass": "https://hubertkubiak.github.io/trio/bass/remoteEntry.json",
+  "keys": "https://hubertkubiak.github.io/trio/keys/remoteEntry.json"
 }

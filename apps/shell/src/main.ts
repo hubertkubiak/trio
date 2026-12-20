@@ -8,7 +8,8 @@ const manifestUrl =
 
 // An unreachable remoteEntry.json is only logged and skipped by initFederation
 // (non-strict mode), so a broken instrument never blocks the shell from starting.
-fetch(manifestUrl)
+// GitHub Pages caches files for 10 minutes; revalidate so a new deployment shows up at once.
+fetch(manifestUrl, { cache: 'no-cache' })
   .then((response) => response.json())
   .then((manifest) =>
     initFederation(applyFailParam(manifest, location.search), {

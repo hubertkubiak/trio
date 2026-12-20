@@ -19,6 +19,9 @@
         "development": {
           "target": "keys:esbuild:development",
           "dev": true
+        },
+        "github-pages": {
+          "target": "keys:esbuild:github-pages"
         }
       },
       "defaultConfiguration": "production",
@@ -92,6 +95,22 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "github-pages": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "baseHref": "/trio/keys/"
         }
       }
     },

@@ -9,26 +9,26 @@
   <img alt="Vitest" src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white">
   <img alt="Cypress" src="https://img.shields.io/badge/Cypress-17202C?style=for-the-badge&logo=cypress&logoColor=white">
   <img alt="GitHub Actions" src="https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white">
-  <img alt="Render" src="https://img.shields.io/badge/Render-000000?style=for-the-badge&logo=render&logoColor=white">
+  <img alt="GitHub Pages" src="https://img.shields.io/badge/GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white">
 </p>
 
 <p align="center">
   <a href="https://github.com/hubertkubiak/trio/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hubertkubiak/trio/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
-<h3 align="center"><a href="https://trio-mfe-shell.onrender.com">Zagraj w demo</a></h3>
+<h3 align="center"><a href="https://hubertkubiak.github.io/trio/">Zagraj w demo</a></h3>
 
 <p align="center">
   <img alt="Trio: perkusja, bas i klawisze grające razem" src="docs/screenshot.png" width="900">
 </p>
 
-**In English.** Trio is a micro-frontend demo: a band in which each musician is a separate Angular application. A shell loads three remotes (drums, bass and keys) at runtime with Native Federation, and all of them play in sync from one shared clock built on the Web Audio API. Each instrument is deployed as its own static site, and when one of them is down, the rest of the band keeps playing.
+**In English.** Trio is a micro-frontend demo: a band in which each musician is a separate Angular application. A shell loads three remotes (drums, bass and keys) at runtime with Native Federation, and all of them play in sync from one shared clock built on the Web Audio API. Each instrument is published to its own folder on GitHub Pages and deployed independently, and when one of them is down, the rest of the band keeps playing.
 
 ## Co tu jest ciekawego
 
 - **Wspólny zegar.** Biblioteka `clock` jest współdzielona przez federację jako singleton, więc shell i trzy instrumenty używają jednej instancji. Zegar planuje kroki z wyprzedzeniem według `AudioContext.currentTime`, a nie odtwarza dźwięku z `setInterval`, dzięki czemu rytm jest równy także przy zmianie tempa.
-- **Odporność na awarie.** Każdy instrument ładuje się niezależnie. Gdy któryś nie odpowiada, w jego miejscu pojawia się komunikat, a reszta zespołu gra dalej. Można to zobaczyć na produkcji: [`/?fail=bass`](https://trio-mfe-shell.onrender.com/?fail=bass).
-- **Niezależne wdrożenia.** Shell i instrumenty to cztery osobne serwisy na Renderze. Zmiana w basie wdraża tylko bas.
+- **Odporność na awarie.** Każdy instrument ładuje się niezależnie. Gdy któryś nie odpowiada, w jego miejscu pojawia się komunikat, a reszta zespołu gra dalej. Można to zobaczyć na produkcji: [`/?fail=bass`](https://hubertkubiak.github.io/trio/?fail=bass).
+- **Niezależne wdrożenia.** Shell i każdy instrument mają na GitHub Pages własny folder. Zmiana w basie buduje i podmienia tylko folder basu.
 
 ## Architektura
 
@@ -66,10 +66,10 @@ Shell nie importuje instrumentów: zna tylko ich adresy z manifestu. Granice mi�
 
 | Moduł | Rola | Port | Wersja solo |
 |---|---|---|---|
-| `shell` | scena: pasek sterowania, ładowanie instrumentów | 4200 | [trio-mfe-shell.onrender.com](https://trio-mfe-shell.onrender.com) |
-| `drums` | perkusja: stopa, werbel, hi-hat | 4201 | [trio-mfe-drums.onrender.com](https://trio-mfe-drums.onrender.com) |
-| `bass` | bas: pięć nut, piła przez filtr dolnoprzepustowy | 4202 | [trio-mfe-bass.onrender.com](https://trio-mfe-bass.onrender.com) |
-| `keys` | klawisze: cztery akordy na falach trójkątnych | 4203 | [trio-mfe-keys.onrender.com](https://trio-mfe-keys.onrender.com) |
+| `shell` | scena: pasek sterowania, ładowanie instrumentów | 4200 | [/trio/](https://hubertkubiak.github.io/trio/) |
+| `drums` | perkusja: stopa, werbel, hi-hat | 4201 | [/trio/drums/](https://hubertkubiak.github.io/trio/drums/) |
+| `bass` | bas: pięć nut, piła przez filtr dolnoprzepustowy | 4202 | [/trio/bass/](https://hubertkubiak.github.io/trio/bass/) |
+| `keys` | klawisze: cztery akordy na falach trójkątnych | 4203 | [/trio/keys/](https://hubertkubiak.github.io/trio/keys/) |
 | `clock` | biblioteka: tempo, start/stop, bieżący krok, `AudioContext` | | |
 | `step-grid` | biblioteka: siatka kroków, panel instrumentu, zmienne CSS | | |
 | `shell-e2e` | testy Cypress | | |
@@ -107,21 +107,31 @@ Native Federation wymaga tej samej wersji major i minor co Angular. Generatory N
 
 `.npmrc` ustawia `legacy-peer-deps=true`. Bez tego npm rozwiązuje opcjonalne zależności WebAssembly inaczej na Windowsie i na Linuksie, a `npm ci` w CI odrzuca lockfile.
 
-## Wdrożenie na Render
+## Wdrożenie na GitHub Pages
 
-Plik [`render.yaml`](render.yaml) opisuje cztery serwisy Static Site: `trio-mfe-shell`, `trio-mfe-drums`, `trio-mfe-bass`, `trio-mfe-keys`. Każdy buduje tylko swoją aplikację i wdraża się tylko wtedy, gdy zmieniły się jego pliki, a testy w CI przeszły.
+Aplikacja to same pliki statyczne, więc nie potrzebuje serwera. Gałąź `gh-pages` ma taki układ:
 
-1. W Renderze utwórz Blueprint z tego repozytorium.
-2. Odczytaj z panelu adresy `onrender.com` czterech serwisów. Mogą różnić się od nazw.
-3. Wpisz adresy instrumentów do [`apps/shell/public/federation.manifest.prod.json`](apps/shell/public/federation.manifest.prod.json) i wypchnij zmianę.
-4. Otwórz shell, sprawdź granie oraz `/?fail=bass`.
+| Ścieżka | Aplikacja |
+|---|---|
+| `/trio/` | `shell` |
+| `/trio/drums/` | `drums` |
+| `/trio/bass/` | `bass` |
+| `/trio/keys/` | `keys` |
 
-Instrumenty wysyłają nagłówek `Access-Control-Allow-Origin`, bo shell pobiera je z innej domeny. `remoteEntry.json` i manifest mają `Cache-Control: no-cache`, żeby nowe wdrożenie było widoczne od razu.
+Po każdym pushu na `main`, gdy lint, testy, build i E2E przejdą, job `deploy` w [`ci.yml`](.github/workflows/ci.yml) buduje tylko zmienione aplikacje (`nx affected`, konfiguracja `github-pages` z odpowiednim `baseHref`) i skrypt [`tools/deploy-gh-pages.sh`](tools/deploy-gh-pages.sh) podmienia tylko ich foldery. Pierwsze wdrożenie publikuje wszystkie cztery.
+
+Jednorazowo w ustawieniach repozytorium: **Settings → Pages → Build and deployment → Deploy from a branch**, gałąź `gh-pages`, folder `/ (root)`.
+
+Szczegóły:
+
+- Plik `.nojekyll` wyłącza Jekylla, który pominąłby paczki federacji o nazwach zaczynających się od `_`.
+- Shell i instrumenty są w jednej domenie, więc nie trzeba konfigurować CORS.
+- GitHub Pages nie pozwala ustawić nagłówków i cache'uje pliki przez 10 minut. Shell pobiera manifest z rewalidacją, a skrypt nie usuwa starych paczek, więc przeglądarka z nieaktualnym `remoteEntry.json` nadal znajdzie pliki, na które on wskazuje.
 
 ## Decyzje
 
 **Dlaczego Native Federation.** Nx 24 usunął generatory Module Federation dla Angulara i odsyła do Native Federation. Działa ona na standardach przeglądarki (moduły ES i import maps) i na buildzie esbuild z Angular CLI, bez webpacka.
 
-**Dlaczego cztery serwisy.** Jeden serwis z czterema folderami wyglądałby tak samo, ale ukryłby to, o co chodzi w mikrofrontendach: instrument można wdrożyć, cofnąć albo wyłączyć bez ruszania reszty.
+**Dlaczego GitHub Pages z osobnymi folderami.** Trio to wyłącznie pliki statyczne, więc wystarczy hosting statyczny przy repozytorium, bez zewnętrznego konta i ręcznego przepisywania adresów do manifestu. Każda aplikacja ma własny folder i własny krok wdrożenia, więc instrument można wdrożyć bez ruszania reszty, tak jak przy osobnych serwisach. Kosztem jest brak własnych nagłówków HTTP, co rekompensuje rewalidacja manifestu i zachowywanie starych paczek.
 
 **Dlaczego synteza zamiast sampli.** Wszystkie dźwięki powstają z oscylatorów i szumu w Web Audio API. Nie ma plików audio do pobrania, a remote'y nie mają zasobów ze ścieżkami względnymi, które psułyby się po osadzeniu w shellu.

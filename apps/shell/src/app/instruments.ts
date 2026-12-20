@@ -42,6 +42,6 @@ export function applyFailParam(
   }
   return {
     ...manifest,
-    [name]: new URL('/missing/remoteEntry.json', manifest[name]).href,
+    [name]: new URL('missing/remoteEntry.json', manifest[name]).href,
   };
 }

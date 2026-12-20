@@ -40,3 +40,56 @@ jobs:
         run: npx nx e2e shell-e2e --browser=chrome
         env:
           CI: true
+
+  deploy:
+    # Like a deploy gated on passing checks: runs only after lint, tests, build and E2E succeed on main.
+    needs: main
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    concurrency:
+      group: gh-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - uses: nrwl/nx-set-shas@v5
+
+      - name: Pick apps to deploy
+        id: apps
+        run: |
+          git fetch --quiet origin gh-pages || true
+          affected=" $(npx nx show projects --affected --projects 'shell,drums,bass,keys' --json | tr -d '[]"' | tr ',' ' ') "
+          apps=""
+          for app in shell drums bass keys; do
+            entry="$app/remoteEntry.json"
+            [ "$app" = shell ] && entry="remoteEntry.json"
+            # Deploy what changed, plus anything not published yet (first deployment).
+            if [[ "$affected" == *" $app "* ]] || ! git cat-file -e "origin/gh-pages:$entry" 2>/dev/null; then
+              apps="$apps $app"
+            fi
+          done
+          echo "list=${apps# }" >> "$GITHUB_OUTPUT"
+          echo "Apps to deploy: ${apps:- none}"
+
+      - name: Build
+        if: steps.apps.outputs.list != ''
+        run: npx nx run-many -t build -c github-pages -p ${{ steps.apps.outputs.list }}
+
+      - name: Publish to gh-pages
+        if: steps.apps.outputs.list != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          tools/deploy-gh-pages.sh ${{ steps.apps.outputs.list }}

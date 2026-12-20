@@ -20,6 +20,9 @@
         "development": {
           "target": "bass:esbuild:development",
           "dev": true
+        },
+        "github-pages": {
+          "target": "bass:esbuild:github-pages"
         }
       },
       "cache": true,
@@ -92,6 +95,22 @@
           "optimization": false,
           "extractLicenses": false,
           "sourceMap": true
+        },
+        "github-pages": {
+          "budgets": [
+            {
+              "type": "initial",
+              "maximumWarning": "500kb",
+              "maximumError": "1mb"
+            },
+            {
+              "type": "anyComponentStyle",
+              "maximumWarning": "4kb",
+              "maximumError": "8kb"
+            }
+          ],
+          "outputHashing": "all",
+          "baseHref": "/trio/bass/"
         }
       }
     },
