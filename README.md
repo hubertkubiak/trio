@@ -1,5 +1,5 @@
 <h1 align="center">Trio</h1>
-<p align="center">Zespół, w którym każdy muzyk jest osobnym mikrofrontendem.</p>
+<p align="center">A band in which every musician is a separate micro-frontend.</p>
 
 <p align="center">
   <img alt="Angular" src="https://img.shields.io/badge/Angular-0F0F11?style=for-the-badge&logo=angular&logoColor=white">
@@ -16,36 +16,36 @@
   <a href="https://github.com/hubertkubiak/trio/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/hubertkubiak/trio/actions/workflows/ci.yml/badge.svg"></a>
 </p>
 
-<h3 align="center"><a href="https://hubertkubiak.github.io/trio/">Zagraj w demo</a></h3>
+<h3 align="center"><a href="https://hubertkubiak.github.io/trio/">Play the demo</a></h3>
 
 <p align="center">
-  <img alt="Trio: perkusja, bas i klawisze grające razem" src="docs/screenshot.png" width="900">
+  <img alt="Trio: drums, bass and keys playing together" src="docs/screenshot.png" width="900">
 </p>
 
-**In English.** Trio is a micro-frontend demo: a band in which each musician is a separate Angular application. A shell loads three remotes (drums, bass and keys) at runtime with Native Federation, and all of them play in sync from one shared clock built on the Web Audio API. Each instrument is a separate build served from its own folder on GitHub Pages, and when one of them is down, the rest of the band keeps playing.
+Trio is a micro-frontend demo: a band in which each musician is a separate Angular application. A shell loads three remotes (drums, bass and keys) at runtime with Native Federation, and all of them play in sync from one shared clock built on the Web Audio API. Each instrument is a separate build served from its own folder on GitHub Pages, and when one of them is down, the rest of the band keeps playing. The user interface is in Polish.
 
-## Co tu jest ciekawego
+## What is interesting here
 
-- **Wspólny zegar.** Biblioteka `clock` jest współdzielona przez federację jako singleton, więc shell i trzy instrumenty używają jednej instancji. Zegar planuje kroki z wyprzedzeniem według `AudioContext.currentTime`, a nie odtwarza dźwięku z `setInterval`, dzięki czemu rytm jest równy także przy zmianie tempa.
-- **Odporność na awarie.** Każdy instrument ładuje się niezależnie. Gdy któryś nie odpowiada, w jego miejscu pojawia się komunikat, a reszta zespołu gra dalej. Można to zobaczyć na produkcji: [`/?fail=bass`](https://hubertkubiak.github.io/trio/?fail=bass).
-- **Niezależne buildy.** Shell nie importuje kodu instrumentów, zna tylko adresy z manifestu. Każda aplikacja jest osobnym buildem w osobnym folderze, więc zmiana w basie nie zmienia plików perkusji ani klawiszy.
+- **One shared clock.** The `clock` library is shared through federation as a singleton, so the shell and all three instruments use a single instance. It schedules steps ahead against `AudioContext.currentTime` instead of playing sounds from `setInterval`, which keeps the rhythm steady, also when the tempo changes.
+- **Failure isolation.** Each instrument loads on its own. When one does not respond, a message takes its place and the rest of the band keeps playing. You can see it in production: [`/?fail=bass`](https://hubertkubiak.github.io/trio/?fail=bass).
+- **Independent builds.** The shell does not import any instrument code; it only knows their addresses from a manifest. Each app is a separate build in a separate folder, so a change to the bass leaves the drums and keys files untouched.
 
-## Architektura
+## Architecture
 
 ```mermaid
 flowchart LR
   subgraph shell["shell :4200"]
-    bar["Pasek: Graj/Stop, tempo"]
+    bar["Bar: Play/Stop, tempo"]
     manifest["federation.manifest.*.json"]
   end
 
-  drums["drums :4201<br/>Perkusja"]
-  bass["bass :4202<br/>Bas"]
-  keys["keys :4203<br/>Klawisze"]
+  drums["drums :4201<br/>Drums"]
+  bass["bass :4202<br/>Bass"]
+  keys["keys :4203<br/>Keys"]
 
-  subgraph libs["Biblioteki współdzielone (singleton)"]
-    clock["clock<br/>tempo, kroki, AudioContext"]
-    grid["step-grid<br/>siatka i zmienne CSS"]
+  subgraph libs["Shared libraries (singleton)"]
+    clock["clock<br/>tempo, steps, AudioContext"]
+    grid["step-grid<br/>grid and CSS variables"]
   end
 
   manifest -- "remoteEntry.json" --> drums
@@ -60,75 +60,75 @@ flowchart LR
   keys --> grid
 ```
 
-Shell nie importuje instrumentów: zna tylko ich adresy z manifestu. Granice między projektami pilnuje reguła `@nx/enforce-module-boundaries` (tagi `type:shell`, `type:instrument`, `type:lib`).
+The shell does not import the instruments: it only knows their addresses from the manifest. Project boundaries are enforced by `@nx/enforce-module-boundaries` (tags `type:shell`, `type:instrument`, `type:lib`).
 
-## Moduły
+## Modules
 
-| Moduł | Rola | Port | Wersja solo |
+| Module | Role | Port | Solo version |
 |---|---|---|---|
-| `shell` | scena: pasek sterowania, ładowanie instrumentów | 4200 | [/trio/](https://hubertkubiak.github.io/trio/) |
-| `drums` | perkusja: stopa, werbel, hi-hat | 4201 | [/trio/drums/](https://hubertkubiak.github.io/trio/drums/) |
-| `bass` | bas: pięć nut, piła przez filtr dolnoprzepustowy | 4202 | [/trio/bass/](https://hubertkubiak.github.io/trio/bass/) |
-| `keys` | klawisze: cztery akordy na falach trójkątnych | 4203 | [/trio/keys/](https://hubertkubiak.github.io/trio/keys/) |
-| `clock` | biblioteka: tempo, start/stop, bieżący krok, `AudioContext` | | |
-| `step-grid` | biblioteka: siatka kroków, panel instrumentu, zmienne CSS | | |
-| `shell-e2e` | testy Cypress | | |
+| `shell` | stage: control bar, instrument loading | 4200 | [/trio/](https://hubertkubiak.github.io/trio/) |
+| `drums` | drums: kick, snare, hi-hat | 4201 | [/trio/drums/](https://hubertkubiak.github.io/trio/drums/) |
+| `bass` | bass: five notes, sawtooth through a low-pass filter | 4202 | [/trio/bass/](https://hubertkubiak.github.io/trio/bass/) |
+| `keys` | keys: four chords on triangle waves | 4203 | [/trio/keys/](https://hubertkubiak.github.io/trio/keys/) |
+| `clock` | library: tempo, start/stop, current step, `AudioContext` | | |
+| `step-grid` | library: step grid, instrument panel, CSS variables | | |
+| `shell-e2e` | Cypress tests | | |
 
-## Uruchomienie lokalne
+## Running locally
 
-Wymagany Node w wersji z pliku `.node-version`.
+Requires the Node version from `.node-version`.
 
 ```bash
 npm ci
 npm start
 ```
 
-`npm start` uruchamia wszystkie cztery aplikacje. Shell jest pod <http://localhost:4200>, każdy instrument solo pod swoim portem.
+`npm start` runs all four apps. The shell is at <http://localhost:4200>, and each instrument runs solo on its own port.
 
-### Testy
+### Tests
 
 ```bash
-npx nx test clock                       # Vitest: zegar
-npx nx run-many -t lint                 # ESLint i granice modułów
-npx nx e2e shell-e2e --browser=chrome   # Cypress: shell z trzema instrumentami
+npx nx test clock                       # Vitest: the clock
+npx nx run-many -t lint                 # ESLint and module boundaries
+npx nx e2e shell-e2e --browser=chrome   # Cypress: the shell with three instruments
 ```
 
-E2E same uruchamiają serwery, jeśli nie działają. Z `CI=true` testują buildy produkcyjne. Chrome jest potrzebny, bo testy włączają flagę pozwalającą na dźwięk bez gestu użytkownika.
+The E2E tests start the servers themselves if they are not running. With `CI=true` they test production builds. Chrome is required because the tests turn on a flag that allows audio without a user gesture.
 
-### Wersje
+### Versions
 
-| Pakiet | Wersja |
+| Package | Version |
 |---|---|
 | Angular | 22.3 |
 | Nx | 24.1 |
 | `@angular-architects/native-federation` | 22.3 |
 
-Native Federation wymaga tej samej wersji major i minor co Angular. Generatory Nx 24.1 instalują Angulara 22.2, ale `@nx/angular` akceptuje każdą wersję poniżej 23, więc Angular został podniesiony do 22.3, żeby pasował do najnowszego Native Federation.
+Native Federation needs the same major and minor version as Angular. The Nx 24.1 generators install Angular 22.2, but `@nx/angular` accepts any version below 23, so Angular was raised to 22.3 to match the latest Native Federation.
 
-`.npmrc` ustawia `legacy-peer-deps=true`. Bez tego npm rozwiązuje opcjonalne zależności WebAssembly inaczej na Windowsie i na Linuksie, a `npm ci` w CI odrzuca lockfile.
+`.npmrc` sets `legacy-peer-deps=true`. Without it, npm resolves optional WebAssembly dependencies differently on Windows and Linux, and `npm ci` in CI rejects the lock file.
 
-## Wdrożenie na GitHub Pages
+## Deploying to GitHub Pages
 
-Aplikacja to same pliki statyczne, więc nie potrzebuje serwera. Wdrożenie idzie prosto z `main`, bez osobnej gałęzi z plikami: po każdym pushu, gdy lint, testy, build i E2E przejdą, job `deploy` w [`ci.yml`](.github/workflows/ci.yml) buduje cztery aplikacje w konfiguracji `github-pages` (z odpowiednim `baseHref`), składa je w jedną stronę i publikuje jako artefakt GitHub Pages.
+The app is only static files, so it needs no server. It deploys straight from `main`, with no separate branch for build output: after every push, once lint, tests, build and E2E pass, the `deploy` job in [`ci.yml`](.github/workflows/ci.yml) builds the four apps with the `github-pages` configuration (each with its own `baseHref`), assembles them into one site and publishes it as a GitHub Pages artifact.
 
-| Ścieżka | Aplikacja |
+| Path | App |
 |---|---|
 | `/trio/` | `shell` |
 | `/trio/drums/` | `drums` |
 | `/trio/bass/` | `bass` |
 | `/trio/keys/` | `keys` |
 
-Jednorazowo w ustawieniach repozytorium: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+One-time repository setting: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
 
-Szczegóły:
+Details:
 
-- Shell i instrumenty są w jednej domenie, więc nie trzeba konfigurować CORS.
-- GitHub Pages nie pozwala ustawić nagłówków i cache'uje pliki przez 10 minut. Shell pobiera manifest z rewalidacją, a do każdego `remoteEntry.json` dokleja znacznik `cacheTag`, więc po wdrożeniu od razu widać nową wersję.
+- The shell and the instruments share one domain, so no CORS setup is needed.
+- GitHub Pages does not allow custom headers and caches files for 10 minutes. The shell revalidates the manifest and adds a `cacheTag` to every `remoteEntry.json`, so a new deployment shows up right away.
 
-## Decyzje
+## Decisions
 
-**Dlaczego Native Federation.** Nx 24 usunął generatory Module Federation dla Angulara i odsyła do Native Federation. Działa ona na standardach przeglądarki (moduły ES i import maps) i na buildzie esbuild z Angular CLI, bez webpacka.
+**Why Native Federation.** Nx 24 removed the Module Federation generators for Angular and points to Native Federation instead. It is built on browser standards (ES modules and import maps) and on the Angular CLI esbuild build, without webpack.
 
-**Dlaczego GitHub Pages.** Trio to wyłącznie pliki statyczne, więc wystarczy hosting przy repozytorium: bez zewnętrznego konta, z adresami znanymi z góry i wdrożeniem prosto z `main` po zielonym CI. Każda aplikacja nadal jest osobnym buildem w osobnym folderze. Pages publikuje jednak całą stronę naraz, więc przy każdym wdrożeniu budują się wszystkie cztery. Niezmienione aplikacje dają te same pliki co wcześniej, ale gdyby instrumenty miały wdrażać się całkiem osobno (własny cykl, własne wycofanie), lepsze byłyby osobne hostingi, na przykład cztery serwisy statyczne.
+**Why GitHub Pages.** Trio is purely static files, so hosting next to the repository is enough: no external account, addresses known in advance, and deployment straight from `main` after a green CI run. Each app is still a separate build in its own folder. Pages publishes the whole site at once, though, so every deployment builds all four. Unchanged apps produce the same files as before, but if the instruments had to ship fully on their own (their own release cycle, their own rollback), separate hosting, such as four static sites, would be the better fit.
 
-**Dlaczego synteza zamiast sampli.** Wszystkie dźwięki powstają z oscylatorów i szumu w Web Audio API. Nie ma plików audio do pobrania, a remote'y nie mają zasobów ze ścieżkami względnymi, które psułyby się po osadzeniu w shellu.
+**Why synthesis instead of samples.** Every sound is made from oscillators and noise with the Web Audio API. There are no audio files to download, and the remotes have no assets with relative paths that would break once embedded in the shell.
